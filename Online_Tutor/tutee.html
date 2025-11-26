@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skooli | Learner Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <img src="image/logo.png" alt="Skooli Logo">
+                <span>Skooli</span>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="#services" class="active">Programs</a>
+                <a href="#tutors">Mentors</a>
+                <a href="#scheduler">Book</a>
+                <a href="tutor.html">Tutor Hub</a>
+            </nav>
+            <a class="btn btn-outline" href="#scheduler">Join a Session</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">Premium Online Learning</p>
+                    <h1>Personalized tutoring that keeps students curious.</h1>
+                    <p class="lead">
+                        One-on-one and small group sessions led by world-class mentors in STEM,
+                        humanities, and creative tech. Tailored study plans, real-time feedback,
+                        and progress dashboards built for families.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#scheduler">Schedule a Call</a>
+                        <button class="btn btn-ghost">Browse Programs</button>
+                    </div>
+                    <div class="hero-stats">
+                        <div>
+                            <span class="stat-value">4.9/5</span>
+                            <span class="stat-label">Parent Rating</span>
+                        </div>
+                        <div>
+                            <span class="stat-value">12k+</span>
+                            <span class="stat-label">Sessions Completed</span>
+                        </div>
+                        <div>
+                            <span class="stat-value">45</span>
+                            <span class="stat-label">Expert Tutors</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="glass-card">
+                        <div class="session-card">
+                            <p>Next Session</p>
+                            <h3>Physics Pulse Lab</h3>
+                            <div class="session-meta">
+                                <span>5:00 PM</span>
+                                <span>with Dr. Vega</span>
+                            </div>
+                            <div class="session-progress">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </div>
+                        <div class="orbit orbit-1"></div>
+                        <div class="orbit orbit-2"></div>
+                        <div class="orbit orbit-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="section services">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">What we teach</p>
+                    <h2>Programs crafted for different learning journeys.</h2>
+                </div>
+                <div class="card-grid">
+                    <article class="service-card">
+                        <h3>STEM Accelerator</h3>
+                        <p>Advanced math, coding, and science labs with challenge-based learning.</p>
+                        <ul>
+                            <li>Project-based curriculum</li>
+                            <li>Weekly skill reports</li>
+                            <li>Competition coaching</li>
+                        </ul>
+                    </article>
+                    <article class="service-card">
+                        <h3>Reading & Writing Lab</h3>
+                        <p>Storycraft, debate, and research writing with certified literacy coaches.</p>
+                        <ul>
+                            <li>Adaptive reading pathways</li>
+                            <li>Essay feedback within 24h</li>
+                            <li>Confidence-building workshops</li>
+                        </ul>
+                    </article>
+                    <article class="service-card">
+                        <h3>College Launch</h3>
+                        <p>Personalized SAT/IELTS prep and portfolio development with mentors.</p>
+                        <ul>
+                            <li>Strategic study plans</li>
+                            <li>Mock interviews</li>
+                            <li>Scholarship guidance</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="tutors" class="section tutors">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Meet the mentors</p>
+                    <h2>A diverse team from top universities and tech labs.</h2>
+                </div>
+                <div class="tutor-grid">
+                    <article class="tutor-card">
+                        <div class="avatar">AV</div>
+                        <div>
+                            <h3>Ayla Vesper</h3>
+                            <p>Data Scientist · MIT</p>
+                            <span>AI, Calculus, Robotics</span>
+                        </div>
+                    </article>
+                    <article class="tutor-card">
+                        <div class="avatar">DV</div>
+                        <div>
+                            <h3>Dr. Vega</h3>
+                            <p>Astrophysicist · Caltech</p>
+                            <span>Physics, Astronomy</span>
+                        </div>
+                    </article>
+                    <article class="tutor-card">
+                        <div class="avatar">NL</div>
+                        <div>
+                            <h3>Niko Lira</h3>
+                            <p>Writing Coach · NYU</p>
+                            <span>Literature, Essays</span>
+                        </div>
+                    </article>
+                    <article class="tutor-card">
+                        <div class="avatar">SK</div>
+                        <div>
+                            <h3>Sora Kim</h3>
+                            <p>Engineer · Stanford</p>
+                            <span>Design Thinking</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-banner">
+            <div class="container cta-content">
+                <div>
+                    <p class="eyebrow">Live progress tracking</p>
+                    <h2>Families receive actionable insights after every session.</h2>
+                </div>
+                <a class="btn btn-light" href="#scheduler">Preview Dashboard</a>
+            </div>
+        </section>
+
+        <section id="scheduler" class="section scheduler">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Get started</p>
+                    <h2>Tell us about your learner. We'll curate the perfect session.</h2>
+                </div>
+                <form class="booking-form">
+                    <div class="form-group">
+                        <label for="parent-name">Parent / Guardian</label>
+                        <input type="text" id="parent-name" placeholder="Full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" placeholder="you@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-grade">Student grade level</label>
+                        <select id="student-grade">
+                            <option value="">Select grade</option>
+                            <option>Elementary (1-5)</option>
+                            <option>Middle (6-8)</option>
+                            <option>High School (9-12)</option>
+                            <option>University Prep</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="goals">Learning goals</label>
+                        <textarea id="goals" rows="4" placeholder="Exams, confidence, enrichment..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Request</button>
+                </form>
+                <div class="confirmation-panel">
+                    <div class="confirmation-card">
+                        <p class="eyebrow">Appointment confirmed</p>
+                        <h3>STEM Accelerator · Deep Dive Session</h3>
+                        <ul>
+                            <li><strong>Date:</strong> November 22, 2025 · 4:00 PM</li>
+                            <li><strong>Tutor:</strong> Dr. Vega</li>
+                            <li><strong>Format:</strong> 1-on-1 virtual</li>
+                            <li><strong>Status:</strong> Confirmed · Reminder sent</li>
+                        </ul>
+                    </div>
+                    <div class="payment-card">
+                        <p class="eyebrow">Payment summary</p>
+                        <div class="payment-total">
+                            <span>Total due</span>
+                            <strong>₱1,250.00</strong>
+                        </div>
+                        <p>Includes session fee and platform support.</p>
+                        <div class="payment-method">
+                            <span>Card ending · 5523</span>
+                            <button class="btn btn-ghost">Change</button>
+                        </div>
+                        <button class="btn btn-primary full-width" type="button">Pay &amp; send receipt</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section testimonials">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Parent stories</p>
+                    <h2>“Lyra made our daughter excited to log in every week.”</h2>
+                </div>
+                <div class="testimonial-grid">
+                    <article class="testimonial-card">
+                        <p>“The weekly intel reports are so actionable. We saw improvement in 6 weeks.”</p>
+                        <span>— Mae, Grade 8 parent</span>
+                    </article>
+                    <article class="testimonial-card">
+                        <p>“Individual tutors collaborate with school teachers to keep goals aligned.”</p>
+                        <span>— Paolo, Grade 10 parent</span>
+                    </article>
+                    <article class="testimonial-card">
+                        <p>“The creative writing lab brought back my son’s confidence.”</p>
+                        <span>— Aria, Grade 6 parent</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section faq">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">FAQ</p>
+                    <h2>Common questions from new families.</h2>
+                </div>
+                <div class="faq-items">
+                    <details>
+                        <summary>How quickly can we start?</summary>
+                        <p>We onboard within 72 hours. A learning strategist will match you with a tutor and launch the plan.</p>
+                    </details>
+                    <details>
+                        <summary>Do you customize lesson plans?</summary>
+                        <p>Yes. Every plan is built from diagnostics, student interests, and school syllabi.</p>
+                    </details>
+                    <details>
+                        <summary>What platforms do you use?</summary>
+                        <p>We use our secure Lyra Classroom with collaborative whiteboards, screen sharing, and session recordings.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="logo">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </div>
+                <p>Learning designed for curious minds everywhere.</p>
+            </div>
+            <div>
+                <p>Email</p>
+                <a href="mailto:hello@lyratutors.com">hello@lyratutors.com</a>
+            </div>
+            <div>
+                <p>Phone</p>
+                <a href="tel:+639171234567">+63 917 123 4567</a>
+            </div>
+            <div>
+                <p>Social</p>
+                <div class="footer-social">
+                    <a href="#">Instagram</a>
+                    <a href="#">LinkedIn</a>
+                    <a href="#">YouTube</a>
+                </div>
+            </div>
+        </div>
+        <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+

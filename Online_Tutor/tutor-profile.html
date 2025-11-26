@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Profile | Skooli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="browse-tutors.html">Browse Tutors</a>
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="section tutor-profile-section">
+            <div class="container">
+                <div id="tutorProfileContent">
+                    <!-- Tutor profile will be loaded here -->
+                    <p style="text-align: center; padding: 3rem;">Loading tutor profile...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tutorId = urlParams.get('id');
+            
+            if (tutorId) {
+                displayTutorProfile(tutorId);
+            } else {
+                document.getElementById('tutorProfileContent').innerHTML = '<p style="text-align: center; padding: 3rem; color: var(--muted);">Tutor not found.</p>';
+            }
+        });
+
+        function displayTutorProfile(tutorId) {
+            const tutor = getUserById(tutorId);
+            const content = document.getElementById('tutorProfileContent');
+            
+            if (!tutor || tutor.role !== 'Tutor') {
+                content.innerHTML = '<p style="text-align: center; padding: 3rem; color: var(--muted);">Tutor not found.</p>';
+                return;
+            }
+            
+            const rating = getTutorRating(tutorId);
+            const reviews = getTutorReviews(tutorId);
+            const currentUser = getCurrentUser();
+            const isFavorite = currentUser && isTutorFavorite(tutorId);
+            
+            content.innerHTML = `
+                <div class="tutor-profile-header">
+                    <div class="tutor-profile-main">
+                        <div class="tutor-avatar-large">${tutor.full_name.charAt(0).toUpperCase()}</div>
+                        <div class="tutor-profile-info">
+                            <h1>${tutor.full_name}</h1>
+                            ${rating ? `
+                                <div class="tutor-rating-large">
+                                    <span class="stars-large">${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))}</span>
+                                    <span class="rating-text-large">${rating.toFixed(1)} (${reviews.length} review${reviews.length !== 1 ? 's' : ''})</span>
+                                </div>
+                            ` : '<p class="no-rating">No reviews yet</p>'}
+                            <p class="tutor-email"><strong>Email:</strong> ${tutor.email}</p>
+                            ${currentUser ? `
+                                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                    <button class="btn btn-primary" onclick="window.location.href='book-appointment.html?tutor=${tutorId}'">Book Appointment</button>
+                                    <button class="btn btn-outline favorite-profile-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite('${tutorId}')">
+                                        ${isFavorite ? '❤️ Remove from Favorites' : '🤍 Add to Favorites'}
+                                    </button>
+                                </div>
+                            ` : '<p style="margin-top: 1rem;"><a href="login.html" class="btn btn-primary">Login to Book Appointment</a></p>'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tutor-profile-details">
+                    <div class="tutor-profile-section-card">
+                        <h2>About</h2>
+                        <p>${tutor.bio || 'No bio available yet.'}</p>
+                    </div>
+                    
+                    <div class="tutor-profile-section-card">
+                        <h2>Subjects Offered</h2>
+                        <div class="subject-tags">
+                            ${(tutor.subjects_offered || '').split(',').map(subj => subj.trim()).filter(s => s).map(subj => 
+                                `<span class="subject-tag">${subj}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="tutor-profile-section-card">
+                        <h2>Pricing</h2>
+                        <p class="tutor-rate-large"><span class="price-highlight">₱${parseFloat(tutor.tutoring_rate || 0).toFixed(2)}</span> per hour</p>
+                    </div>
+                    
+                    <div class="tutor-profile-section-card">
+                        <h2>Available Schedule</h2>
+                        <p>${tutor.available_schedule || 'Not specified'}</p>
+                    </div>
+                    
+                    ${reviews.length > 0 ? `
+                        <div class="tutor-profile-section-card">
+                            <h2>Reviews (${reviews.length})</h2>
+                            <div class="reviews-list">
+                                ${reviews.map(review => `
+                                    <div class="review-item">
+                                        <div class="review-header">
+                                            <div class="review-author">${review.student_name || 'Anonymous'}</div>
+                                            <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                                        </div>
+                                        <p class="review-comment">${review.comment || 'No comment provided.'}</p>
+                                        <p class="review-date">${new Date(review.timestamp).toLocaleDateString()}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function getTutorRating(tutorId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '{}');
+            const tutorRatings = ratings[tutorId] || [];
+            if (tutorRatings.length === 0) return null;
+            const sum = tutorRatings.reduce((acc, r) => acc + parseFloat(r.rating || 0), 0);
+            return sum / tutorRatings.length;
+        }
+
+        function getTutorReviews(tutorId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '{}');
+            return ratings[tutorId] || [];
+        }
+
+        function isTutorFavorite(tutorId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return false;
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+            return favorites[currentUser.id] && favorites[currentUser.id].includes(tutorId);
+        }
+
+        function toggleFavorite(tutorId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                alert('Please login to add favorites');
+                return;
+            }
+            
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+            if (!favorites[currentUser.id]) {
+                favorites[currentUser.id] = [];
+            }
+            
+            const index = favorites[currentUser.id].indexOf(tutorId);
+            if (index > -1) {
+                favorites[currentUser.id].splice(index, 1);
+            } else {
+                favorites[currentUser.id].push(tutorId);
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            displayTutorProfile(tutorId);
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Tutor | Skooli</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="student-dashboard.html">Dashboard</a>
+                <a href="browse-tutors.html">Browse Tutors</a>
+                <a href="my-appointments.html">My Appointments</a>
+                <a href="rate-tutor.html" class="active">Rate Tutors</a>
+            </nav>
+            <button class="btn btn-ghost" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Rate Your Tutors</h2>
+                    <p class="eyebrow">Share your experience to help other students</p>
+                </div>
+                
+                <div id="completedSessions" class="card-grid">
+                    <!-- Completed sessions available for rating -->
+                </div>
+                
+                <div id="noCompletedSessions" style="display: none; text-align: center; padding: 3rem;">
+                    <p>You don't have any completed sessions to rate yet.</p>
+                </div>
+
+                <div class="section-header" style="margin-top: 60px;">
+                    <h2>Tutor Ratings & Reviews</h2>
+                    <p class="eyebrow">See what other students are saying</p>
+                </div>
+                
+                <div id="tutorRatings">
+                    <!-- Tutor ratings will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rating Modal -->
+    <div class="modal" id="ratingModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Rate Your Tutor</h3>
+                <button class="modal-close" onclick="closeRatingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>How would you rate your session with <strong id="tutorName"></strong>?</p>
+                <div class="rating-stars">
+                    <span class="rating-star" onclick="setRating(1)">★</span>
+                    <span class="rating-star" onclick="setRating(2)">★</span>
+                    <span class="rating-star" onclick="setRating(3)">★</span>
+                    <span class="rating-star" onclick="setRating(4)">★</span>
+                    <span class="rating-star" onclick="setRating(5)">★</span>
+                </div>
+                <div class="form-group">
+                    <label for="reviewText">Your Review (Optional)</label>
+                    <textarea id="reviewText" rows="4" placeholder="Share your experience..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeRatingModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitRating()">Submit Rating</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let currentAppointmentId = null;
+        let currentRating = 0;
+
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'Student') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            loadCompletedSessions();
+            loadTutorRatings();
+        });
+
+        function loadCompletedSessions() {
+            const appointments = getStudentAppointments();
+            const completedSessions = appointments.filter(apt => 
+                apt.sessionStatus === 'Completed' && 
+                !hasRatedAppointment(apt.id)
+            );
+            
+            const completedSessionsDiv = document.getElementById('completedSessions');
+            const noSessionsDiv = document.getElementById('noCompletedSessions');
+            
+            if (completedSessions.length === 0) {
+                completedSessionsDiv.style.display = 'none';
+                noSessionsDiv.style.display = 'block';
+                return;
+            }
+            
+            completedSessionsDiv.innerHTML = completedSessions.map(apt => {
+                const tutor = getUserById(apt.tutor_id);
+                return `
+                    <div class="appointment-card">
+                        <div class="appointment-header">
+                            <div class="tutor-avatar">${tutor.full_name.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <h3>${tutor.full_name}</h3>
+                                <p>${tutor.subjects_offered || 'General Tutoring'}</p>
+                            </div>
+                        </div>
+                        <div class="appointment-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <div>
+                                    <p class="detail-label">Date</p>
+                                    <p class="detail-value">${formatDate(apt.date)}</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🕐</span>
+                                <div>
+                                    <p class="detail-label">Time</p>
+                                    <p class="detail-value">${apt.time}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="appointment-actions">
+                            <button class="btn btn-primary" onclick="openRatingModal('${apt.id}', '${tutor.full_name}')">
+                                Rate This Session
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadTutorRatings() {
+            const tutors = getAllTutors();
+            const ratingsDiv = document.getElementById('tutorRatings');
+            
+            ratingsDiv.innerHTML = tutors.map(tutor => {
+                const tutorRatings = getTutorRatings(tutor.id);
+                const averageRating = tutor.averageRating || 'No ratings yet';
+                const totalRatings = tutor.totalRatings || 0;
+                
+                return `
+                    <div class="tutor-rating-card">
+                        <div class="tutor-info">
+                            <div class="tutor-avatar">${tutor.full_name.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <h3>${tutor.full_name}</h3>
+                                <p>${tutor.subjects_offered || 'General Tutoring'}</p>
+                            </div>
+                        </div>
+                        <div class="rating-summary">
+                            <div class="average-rating">
+                                <span class="rating-value">${averageRating}</span>
+                                <div class="rating-stars-static">
+                                    ${generateStarRating(averageRating)}
+                                </div>
+                                <span class="rating-count">(${totalRatings} reviews)</span>
+                            </div>
+                        </div>
+                        <div class="reviews">
+                            ${tutorRatings.slice(0, 3).map(review => `
+                                <div class="review-item">
+                                    <div class="review-header">
+                                        <span class="review-stars">${generateStarRating(review.rating)}</span>
+                                        <span class="review-date">${formatDate(review.created_at)}</span>
+                                    </div>
+                                    ${review.review ? `<p class="review-text">"${review.review}"</p>` : ''}
+                                </div>
+                            `).join('')}
+                            ${tutorRatings.length === 0 ? '<p class="no-reviews">No reviews yet</p>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openRatingModal(appointmentId, tutorName) {
+            currentAppointmentId = appointmentId;
+            currentRating = 0;
+            
+            document.getElementById('tutorName').textContent = tutorName;
+            document.getElementById('reviewText').value = '';
+            resetStars();
+            
+            document.getElementById('ratingModal').style.display = 'flex';
+        }
+
+        function closeRatingModal() {
+            document.getElementById('ratingModal').style.display = 'none';
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.rating-star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function resetStars() {
+            const stars = document.querySelectorAll('.rating-star');
+            stars.forEach(star => star.classList.remove('active'));
+        }
+
+        function submitRating() {
+            if (currentRating === 0) {
+                alert('Please select a rating');
+                return;
+            }
+            
+            const review = document.getElementById('reviewText').value;
+            const result = rateTutor(currentAppointmentId, currentRating, review);
+            
+            if (result.success) {
+                alert('Thank you for your rating!');
+                closeRatingModal();
+                loadCompletedSessions();
+                loadTutorRatings();
+            } else {
+                alert(result.message);
+            }
+        }
+
+        function hasRatedAppointment(appointmentId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '[]');
+            return ratings.some(r => r.appointmentId === appointmentId);
+        }
+
+        function generateStarRating(rating) {
+            if (rating === 'No ratings yet') return '★★★★★';
+            
+            const numRating = parseFloat(rating);
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= numRating) {
+                    stars += '★';
+                } else if (i - 0.5 <= numRating) {
+                    stars += '½';
+                } else {
+                    stars += '☆';
+                }
+            }
+            return stars;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments | Skooli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="student-dashboard.html">Dashboard</a>
+                <a href="browse-tutors.html">Browse Tutors</a>
+                <a href="book-appointment.html">Book Appointment</a>
+            </nav>
+            <button class="btn btn-ghost" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>My Appointments</h2>
+                    <p class="eyebrow">View all your scheduled sessions</p>
+                </div>
+                <div id="appointmentsList" class="card-grid">
+                    <!-- Appointments will be loaded here -->
+                </div>
+                <div id="noAppointments" style="display: none; text-align: center; padding: 3rem;">
+                    <p>You don't have any appointments yet. <a href="book-appointment.html" class="text-link">Book one now!</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Edit Appointment Modal -->
+    <div id="editModal" class="modal" style="display: none;">
+        <div class="modal-overlay" onclick="closeEditModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Appointment</h3>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="editDate">Date</label>
+                    <input type="date" id="editDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTime">Time</label>
+                    <input type="time" id="editTime" required>
+                </div>
+                <div id="editMessage" class="message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEditAppointment()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal" style="display: none;">
+        <div class="modal-overlay" onclick="closePaymentModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Complete Payment</h3>
+                <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary">
+                    <p class="payment-label">Total Amount to Pay</p>
+                    <p class="payment-amount">₱<span id="paymentAmount">0</span></p>
+                    <p class="payment-tutor-name" id="paymentTutorName"></p>
+                </div>
+                <div class="payment-breakdown">
+                    <div class="breakdown-item">
+                        <span>Tutor Rate (per hour):</span>
+                        <span id="breakdownRate">₱0.00</span>
+                    </div>
+                    <div class="breakdown-item breakdown-total">
+                        <span><strong>Total Amount:</strong></span>
+                        <span><strong id="breakdownTotal">₱0.00</strong></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Select Payment Method</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Choose a payment method</option>
+                        <option value="GCash">GCash</option>
+                        <option value="PayMaya">PayMaya</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div id="paymentMessage" class="message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closePaymentModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="processPayment()">Pay Now</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'Student') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            displayStudentAppointments();
+            checkNotifications();
+            
+            // Check for notifications every 30 seconds
+            setInterval(checkNotifications, 30000);
+        });
+
+        function displayStudentAppointments() {
+            const appointments = getStudentAppointments();
+            const appointmentsList = document.getElementById('appointmentsList');
+            const noAppointments = document.getElementById('noAppointments');
+            
+            // Ensure all appointments have proper default values
+            appointments.forEach(apt => {
+                if (!apt.paymentStatus) {
+                    apt.paymentStatus = 'Unpaid';
+                }
+                if (!apt.sessionStatus) {
+                    apt.sessionStatus = 'Not Started';
+                }
+            });
+            
+            if (appointments.length === 0) {
+                appointmentsList.style.display = 'none';
+                noAppointments.style.display = 'block';
+                return;
+            }
+            
+            appointmentsList.innerHTML = appointments.map(apt => {
+                const tutor = getUserById(apt.tutor_id);
+                const statusClass = apt.status === 'Confirmed' ? 'success' : apt.status === 'Rejected' ? 'error' : apt.status === 'Cancelled' ? 'error' : 'pending';
+                const paymentStatusClass = apt.paymentStatus === 'Paid' ? 'success' : 'pending';
+                const sessionStatusClass = apt.sessionStatus === 'Completed' ? 'success' : apt.sessionStatus === 'In Progress' ? 'in-progress' : '';
+                
+                // Get payment amount - use stored amount or tutor rate
+                const tutorRate = apt.amount ? parseFloat(apt.amount) : (tutor ? (parseFloat(tutor.tutoring_rate) || 0) : 0);
+                
+                let actionButtons = '';
+                let editDeleteButtons = '';
+                
+                // Edit, Cancel, and Delete buttons (only for pending/confirmed, not started)
+                if (apt.sessionStatus === 'Not Started' && (apt.status === 'Pending' || apt.status === 'Confirmed')) {
+                    editDeleteButtons = `
+                        <div class="appointment-actions-secondary">
+                            <button class="btn btn-ghost btn-small" onclick="openEditModal('${apt.id}', '${apt.date}', '${apt.time}')">
+                                ✏️ Edit
+                            </button>
+                            <button class="btn btn-ghost btn-small btn-warning" onclick="handleCancelAppointment('${apt.id}')">
+                                ❌ Cancel
+                            </button>
+                            <button class="btn btn-ghost btn-small btn-danger" onclick="handleDeleteAppointment('${apt.id}')">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                // Show cancelled status
+                if (apt.status === 'Cancelled') {
+                    actionButtons = `<div class="cancelled-badge">❌ Appointment Cancelled</div>`;
+                }
+                
+                // Payment and session status buttons
+                if (apt.sessionStatus === 'In Progress') {
+                    // Calculate session duration
+                    let durationText = '';
+                    if (apt.sessionStartTime) {
+                        const startTime = new Date(apt.sessionStartTime);
+                        const now = new Date();
+                        const diffMs = now - startTime;
+                        const diffMins = Math.floor(diffMs / 60000);
+                        durationText = ` (${diffMins} min${diffMins !== 1 ? 's' : ''})`;
+                    }
+                    actionButtons = `
+                        <div class="appointment-actions">
+                            <div class="session-indicator">
+                                <span class="pulse-dot"></span> Session in Progress${durationText}
+                                <div style="margin-top: 0.5rem; font-size: 0.85rem; opacity: 0.8;">You will be notified when the session ends</div>
+                            </div>
+                            <button class="btn btn-ghost btn-warning" onclick="handleCancelSession('${apt.id}')" style="margin-top: 1rem;">
+                                ❌ Cancel Session
+                            </button>
+                        </div>
+                    `;
+                } else if (apt.sessionStatus === 'Completed' && (apt.paymentStatus === 'Unpaid' || !apt.paymentStatus || apt.paymentStatus === null)) {
+                    // Show payment button if session is completed and payment is unpaid/undefined
+                    actionButtons = `
+                        <div class="payment-prompt">
+                            <div class="payment-amount-display">
+                                <span class="payment-label-small">Amount to Pay:</span>
+                                <span class="payment-amount-large">₱${tutorRate.toFixed(2)}</span>
+                            </div>
+                            <button class="btn btn-primary" onclick="openPaymentModal('${apt.id}', ${tutorRate}, '${tutor ? tutor.full_name : 'Tutor'}')">
+                                💳 Pay Now
+                            </button>
+                        </div>
+                    `;
+                } else if (apt.sessionStatus === 'Completed' && apt.paymentStatus === 'Paid') {
+                    actionButtons = `<div class="completed-badge">✓ Session Completed & Paid</div>`;
+                } else if (apt.status === 'Confirmed' && (apt.sessionStatus === 'Not Started' || !apt.sessionStatus)) {
+                    actionButtons = `<div class="waiting-badge">⏳ Waiting for session to start</div>`;
+                }
+                
+                let formattedDate = apt.date;
+                try {
+                    const dateObj = new Date(apt.date);
+                    if (!isNaN(dateObj.getTime())) {
+                        formattedDate = dateObj.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+                    }
+                } catch (e) {
+                    // Use original date if parsing fails
+                }
+                
+                return `
+                    <article class="appointment-card">
+                        <div class="appointment-header">
+                            <div class="tutor-avatar">${tutor ? tutor.full_name.charAt(0).toUpperCase() : '?'}</div>
+                            <div class="appointment-title">
+                                <h3>${tutor ? tutor.full_name : 'Unknown Tutor'}</h3>
+                                <p class="appointment-subject">${tutor ? (tutor.subjects_offered || 'General Tutoring') : 'N/A'}</p>
+                            </div>
+                        </div>
+                        <div class="appointment-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <div>
+                                    <p class="detail-label">Date</p>
+                                    <p class="detail-value">${formattedDate}</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🕐</span>
+                                <div>
+                                    <p class="detail-label">Time</p>
+                                    <p class="detail-value">${apt.time}</p>
+                                </div>
+                            </div>
+                            ${tutorRate > 0 ? `
+                            <div class="detail-item">
+                                <span class="detail-icon">💰</span>
+                                <div>
+                                    <p class="detail-label">Rate</p>
+                                    <p class="detail-value">₱${tutorRate}/hr</p>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="appointment-status">
+                            <div class="status-row">
+                                <span class="status-label">Status:</span>
+                                <span class="status-badge ${statusClass}">${apt.status}</span>
+                            </div>
+                            <div class="status-row">
+                                <span class="status-label">Payment:</span>
+                                <span class="status-badge ${paymentStatusClass}">${apt.paymentStatus || 'Unpaid'}</span>
+                            </div>
+                            ${apt.sessionStatus === 'Completed' && (apt.paymentStatus === 'Unpaid' || !apt.paymentStatus) ? `
+                            <div class="status-row payment-reminder">
+                                <span class="status-label">⚠️</span>
+                                <span class="status-value" style="color: var(--accent-warm);">Payment Required</span>
+                            </div>
+                            ` : ''}
+                            ${apt.paymentStatus === 'Paid' && apt.paymentMethod ? `
+                            <div class="status-row">
+                                <span class="status-label">Paid via:</span>
+                                <span class="status-value">${apt.paymentMethod}</span>
+                            </div>
+                            ` : ''}
+                            <div class="status-row">
+                                <span class="status-label">Session:</span>
+                                <span class="status-badge ${sessionStatusClass}">${apt.sessionStatus || 'Not Started'}</span>
+                            </div>
+                        </div>
+                        ${actionButtons ? `<div class="appointment-actions">${actionButtons}</div>` : ''}
+                        ${editDeleteButtons}
+                    </article>
+                `;
+            }).join('');
+        }
+        
+        let currentAppointmentId = null;
+        let currentEditAppointmentId = null;
+        
+        // Notification display
+        function checkNotifications() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return;
+            
+            const notifications = getNotifications(currentUser.id);
+            const unreadNotifications = notifications.filter(n => !n.read);
+            
+            if (unreadNotifications.length > 0) {
+                // Show notification badge or alert
+                unreadNotifications.forEach(notification => {
+                    if (notification.type === 'session_started') {
+                        showNotificationAlert(notification.message, 'success');
+                    } else if (notification.type === 'payment_required') {
+                        showNotificationAlert(notification.message, 'info');
+                    } else if (notification.type === 'appointment_cancelled' || notification.type === 'session_cancelled') {
+                        showNotificationAlert(notification.message, 'error');
+                    }
+                    markNotificationAsRead(currentUser.id, notification.id);
+                });
+            }
+        }
+        
+        function showNotificationAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `notification-alert ${type}`;
+            alertDiv.textContent = message;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.classList.add('show');
+            }, 100);
+            
+            setTimeout(() => {
+                alertDiv.classList.remove('show');
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+        
+        // Edit Appointment Functions
+        function openEditModal(appointmentId, currentDate, currentTime) {
+            currentEditAppointmentId = appointmentId;
+            document.getElementById('editDate').value = currentDate;
+            document.getElementById('editTime').value = currentTime;
+            document.getElementById('editMessage').style.display = 'none';
+            
+            // Set minimum date to today
+            const dateInput = document.getElementById('editDate');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+            
+            document.getElementById('editModal').style.display = 'flex';
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditAppointmentId = null;
+        }
+        
+        function saveEditAppointment() {
+            const newDate = document.getElementById('editDate').value;
+            const newTime = document.getElementById('editTime').value;
+            const messageDiv = document.getElementById('editMessage');
+            
+            if (!newDate || !newTime) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Please fill in all fields.';
+                messageDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!currentEditAppointmentId) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Invalid appointment.';
+                messageDiv.style.display = 'block';
+                return;
+            }
+            
+            const result = editAppointment(currentEditAppointmentId, newDate, newTime);
+            
+            if (result.success) {
+                messageDiv.className = 'message success';
+                messageDiv.textContent = result.message;
+                messageDiv.style.display = 'block';
+                setTimeout(() => {
+                    closeEditModal();
+                    displayStudentAppointments();
+                }, 1500);
+            } else {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = result.message;
+                messageDiv.style.display = 'block';
+            }
+        }
+        
+        // Cancel Appointment Function
+        function handleCancelAppointment(appointmentId) {
+            if (confirm('Are you sure you want to cancel this appointment? The tutor will be notified.')) {
+                const result = cancelAppointment(appointmentId);
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    displayStudentAppointments();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            }
+        }
+        
+        // Cancel Session Function (for students)
+        function handleCancelSession(appointmentId) {
+            if (confirm('Are you sure you want to cancel this session? The tutor will be notified and no payment will be required.')) {
+                const result = cancelSession(appointmentId);
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    displayStudentAppointments();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            }
+        }
+        
+        // Delete Appointment Function
+        function handleDeleteAppointment(appointmentId) {
+            if (confirm('Are you sure you want to delete this appointment? This action cannot be undone.')) {
+                const result = deleteAppointment(appointmentId);
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    displayStudentAppointments();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            }
+        }
+        
+        function openPaymentModal(appointmentId, amount, tutorName) {
+            currentAppointmentId = appointmentId;
+            const formattedAmount = parseFloat(amount).toFixed(2);
+            
+            document.getElementById('paymentAmount').textContent = formattedAmount;
+            document.getElementById('paymentTutorName').textContent = `Payment for ${tutorName}`;
+            document.getElementById('breakdownRate').textContent = `₱${formattedAmount}`;
+            document.getElementById('breakdownTotal').textContent = `₱${formattedAmount}`;
+            document.getElementById('paymentMethod').value = '';
+            document.getElementById('paymentMessage').style.display = 'none';
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            currentAppointmentId = null;
+        }
+        
+        function processPayment() {
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const messageDiv = document.getElementById('paymentMessage');
+            
+            if (!paymentMethod) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Please select a payment method.';
+                messageDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!currentAppointmentId) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Invalid appointment.';
+                messageDiv.style.display = 'block';
+                return;
+            }
+            
+            const result = payForAppointment(currentAppointmentId, paymentMethod);
+            
+            if (result.success) {
+                messageDiv.className = 'message success';
+                messageDiv.textContent = result.message;
+                messageDiv.style.display = 'block';
+                setTimeout(() => {
+                    closePaymentModal();
+                    displayStudentAppointments();
+                }, 1500);
+            } else {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = result.message;
+                messageDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Dashboard | Skooli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="view-requests.html" data-i18n="nav.viewRequests">View Requests</a>
+                <a href="tutor-schedule.html" data-i18n="nav.mySchedule">My Schedule</a>
+                <a href="update-availability.html" data-i18n="nav.updateAvailability">Update Availability</a>
+            </nav>
+            <div class="header-controls">
+                <div class="language-selector">
+                    <select id="languageSelect" class="language-select">
+                        <option value="en">English</option>
+                        <option value="tl">Filipino</option>
+                    </select>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+            <div class="user-info">
+                <span id="userName"></span>
+                <button class="btn btn-ghost" onclick="logout()" data-i18n="nav.logout">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <div class="dashboard-content">
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Tutor Dashboard</h1>
+                    <p class="eyebrow">Welcome back, <span id="dashboardUserName"></span></p>
+                </div>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card earnings-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Earnings</p>
+                            <p class="stat-value">₱<span id="totalEarnings">0.00</span></p>
+                        </div>
+                    </div>
+                    <div class="stat-card sessions-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Sessions</p>
+                            <p class="stat-value"><span id="totalSessions">0</span></p>
+                        </div>
+                    </div>
+                    <div class="stat-card pending-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-content">
+                            <p class="stat-label">Pending Requests</p>
+                            <p class="stat-value"><span id="pendingRequests">0</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2>Recent Sessions</h2>
+                        <a href="tutor-schedule.html" class="text-link">View All →</a>
+                    </div>
+                    <div id="recentSessions" class="card-grid">
+                        <!-- Recent sessions will be loaded here -->
+                    </div>
+                    <div id="noRecentSessions" style="display: none; text-align: center; padding: 3rem;">
+                        <p>No sessions yet. <a href="view-requests.html" class="text-link">Check for requests</a></p>
+                    </div>
+                </div>
+                
+                <div class="card-grid">
+                    <article class="service-card">
+                        <div class="card-icon">📋</div>
+                        <h3>View Requests</h3>
+                        <p>Review and respond to appointment requests from students.</p>
+                        <a href="view-requests.html" class="btn btn-primary">View Requests</a>
+                    </article>
+                    <article class="service-card">
+                        <div class="card-icon">📅</div>
+                        <h3>My Schedule</h3>
+                        <p>See all your confirmed appointments and manage your calendar.</p>
+                        <a href="tutor-schedule.html" class="btn btn-primary">View Schedule</a>
+                    </article>
+                    <article class="service-card">
+                        <div class="card-icon">⚙️</div>
+                        <h3>Update Availability</h3>
+                        <p>Set your available days and time slots for tutoring sessions.</p>
+                        <a href="update-availability.html" class="btn btn-primary">Update Now</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="theme-lang.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'Tutor') {
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('userName').textContent = currentUser.full_name;
+            document.getElementById('dashboardUserName').textContent = currentUser.full_name;
+            
+            // Display dashboard data
+            const dashboard = viewTutorDashboard();
+            // Display earnings as simple number without formatting or decimals
+            const earningsElement = document.getElementById('totalEarnings');
+            earningsElement.textContent = Math.floor(dashboard.earnings).toString();
+            earningsElement.classList.add('no-format'); // Prevent formatting
+            
+            // Display session count as simple number
+            const completedSessions = dashboard.sessions.filter(s => s.sessionStatus === 'Completed').length;
+            const sessionsElement = document.getElementById('totalSessions');
+            sessionsElement.textContent = completedSessions.toString();
+            sessionsElement.classList.add('no-format'); // Prevent formatting
+            
+            // Display pending requests as simple number
+            const pendingRequests = getTutorRequests();
+            const pendingElement = document.getElementById('pendingRequests');
+            pendingElement.textContent = pendingRequests.length.toString();
+            pendingElement.classList.add('no-format'); // Prevent formatting
+            
+            // Display recent sessions
+            displayRecentSessions(dashboard.sessions);
+        });
+        
+        function displayRecentSessions(sessions) {
+            const recentSessionsDiv = document.getElementById('recentSessions');
+            const noSessionsDiv = document.getElementById('noRecentSessions');
+            
+            // Sort by date (most recent first) and take first 3
+            const sortedSessions = sessions
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                .slice(0, 3);
+            
+            if (sortedSessions.length === 0) {
+                recentSessionsDiv.style.display = 'none';
+                noSessionsDiv.style.display = 'block';
+                return;
+            }
+            
+            recentSessionsDiv.innerHTML = sortedSessions.map(apt => {
+                const student = getUserById(apt.student_id);
+                const statusClass = apt.status === 'Confirmed' ? 'success' : apt.status === 'Rejected' ? 'error' : 'pending';
+                const paymentStatusClass = apt.paymentStatus === 'Paid' ? 'success' : 'pending';
+                const sessionStatusClass = apt.sessionStatus === 'Completed' ? 'success' : apt.sessionStatus === 'In Progress' ? 'in-progress' : '';
+                
+                let formattedDate = apt.date;
+                try {
+                    const dateObj = new Date(apt.date);
+                    if (!isNaN(dateObj.getTime())) {
+                        formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    }
+                } catch (e) {
+                    // Use original date if parsing fails
+                }
+                
+                return `
+                    <article class="appointment-card compact">
+                        <div class="appointment-header">
+                            <div class="tutor-avatar" style="width: 48px; height: 48px; font-size: 1.2rem;">${student ? student.full_name.charAt(0).toUpperCase() : '?'}</div>
+                            <div class="appointment-title">
+                                <h3 style="font-size: 1rem;">${student ? student.full_name : 'Unknown Student'}</h3>
+                                <p class="appointment-subject" style="font-size: 0.8rem;">${formattedDate} at ${apt.time}</p>
+                            </div>
+                        </div>
+                        <div class="appointment-status" style="padding: 0.75rem; margin-bottom: 0;">
+                            <div class="status-row">
+                                <span class="status-label">Status:</span>
+                                <span class="status-badge ${statusClass}">${apt.status}</span>
+                            </div>
+                            <div class="status-row">
+                                <span class="status-label">Payment:</span>
+                                <span class="status-badge ${paymentStatusClass}">${apt.paymentStatus || 'Unpaid'}</span>
+                            </div>
+                            <div class="status-row">
+                                <span class="status-label">Session:</span>
+                                <span class="status-badge ${sessionStatusClass}">${apt.sessionStatus || 'Not Started'}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
+
+

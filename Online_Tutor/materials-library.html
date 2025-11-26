@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materials Library | Skooli</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="student-dashboard.html">Dashboard</a>
+                <a href="browse-tutors.html">Browse Tutors</a>
+                <a href="my-appointments.html">My Appointments</a>
+                <a href="materials-library.html" class="active">Materials</a>
+            </nav>
+            <button class="btn btn-ghost" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Learning Materials Library</h2>
+                    <p class="eyebrow">Access study materials from your tutors</p>
+                </div>
+
+                <!-- Upload Section for Tutors -->
+                <div id="uploadSection" style="display: none; margin-bottom: 30px;">
+                    <div class="upload-card">
+                        <h3>Upload New Material</h3>
+                        <form id="uploadForm">
+                            <div class="form-group">
+                                <label for="materialTitle">Title</label>
+                                <input type="text" id="materialTitle" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="materialDescription">Description</label>
+                                <textarea id="materialDescription" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="materialType">Type</label>
+                                <select id="materialType" required>
+                                    <option value="">Select type</option>
+                                    <option value="pdf">PDF Document</option>
+                                    <option value="ppt">PowerPoint</option>
+                                    <option value="video">Video</option>
+                                    <option value="worksheet">Worksheet</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="materialFile">File</label>
+                                <input type="file" id="materialFile" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Upload Material</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="materials-grid" id="materialsList">
+                    <!-- Materials will be loaded here -->
+                </div>
+                
+                <div id="noMaterials" style="display: none; text-align: center; padding: 3rem;">
+                    <p>No materials available yet.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Show upload section for tutors
+            if (currentUser.role === 'Tutor') {
+                document.getElementById('uploadSection').style.display = 'block';
+            }
+            
+            loadMaterials();
+        });
+
+        function loadMaterials() {
+            const materials = getAllMaterials();
+            const materialsList = document.getElementById('materialsList');
+            const noMaterials = document.getElementById('noMaterials');
+            
+            if (materials.length === 0) {
+                materialsList.style.display = 'none';
+                noMaterials.style.display = 'block';
+                return;
+            }
+            
+            materialsList.innerHTML = materials.map(material => {
+                const icon = getMaterialIcon(material.type);
+                const currentUser = getCurrentUser();
+                const hasAccess = currentUser.role === 'Tutor' || 
+                    (currentUser.role === 'Student' && hasConfirmedAppointment(material.tutorId));
+                
+                return `
+                    <div class="material-card">
+                        <div class="material-icon">${icon}</div>
+                        <h4>${material.title}</h4>
+                        <p class="material-description">${material.description || 'No description'}</p>
+                        <div class="material-meta">
+                            <span class="material-tutor">By ${material.tutorName}</span>
+                            <span class="material-downloads">${material.downloads} downloads</span>
+                        </div>
+                        <div class="material-actions">
+                            ${hasAccess ? 
+                                `<button class="btn btn-primary" onclick="downloadMaterialFile('${material.id}')">Download</button>` :
+                                `<button class="btn btn-ghost" disabled>Requires Appointment</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getMaterialIcon(type) {
+            const icons = {
+                'pdf': '📄',
+                'ppt': '📊',
+                'video': '🎥',
+                'worksheet': '📝',
+                'other': '📎'
+            };
+            return icons[type] || '📎';
+        }
+
+        function hasConfirmedAppointment(tutorId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'Student') return false;
+            
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            return appointments.some(apt => 
+                apt.student_id === currentUser.id && 
+                apt.tutor_id === tutorId && 
+                apt.status === 'Confirmed'
+            );
+        }
+
+        function downloadMaterialFile(materialId) {
+            const result = downloadMaterial(materialId);
+            if (result.success) {
+                alert('Download started!');
+                loadMaterials(); // Refresh to update download count
+            } else {
+                alert(result.message);
+            }
+        }
+
+        // Handle material upload
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('materialTitle').value;
+            const description = document.getElementById('materialDescription').value;
+            const type = document.getElementById('materialType').value;
+            const file = document.getElementById('materialFile').files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+            
+            const materialData = {
+                title: title,
+                description: description,
+                type: type,
+                fileName: file.name,
+                fileSize: file.size
+            };
+            
+            const result = uploadMaterial(materialData);
+            if (result.success) {
+                alert('Material uploaded successfully!');
+                document.getElementById('uploadForm').reset();
+                loadMaterials();
+            } else {
+                alert(result.message);
+            }
+        });
+    </script>
+</body>
+</html>

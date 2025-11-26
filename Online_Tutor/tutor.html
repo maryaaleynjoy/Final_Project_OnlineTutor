@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skooli | Tutor Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <img src="image/logo.png" alt="Skooli Logo">
+                <span>Skooli</span>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="tutee.html">Learner View</a>
+                <a href="#benefits" class="active">Tutor Benefits</a>
+                <a href="#apply">Apply</a>
+            </nav>
+            <a class="btn btn-outline" href="#apply">Become a Tutor</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero tutor-hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">Teach with impact</p>
+                    <h1>Design immersive sessions, teach globally, get paid weekly.</h1>
+                    <p class="lead">
+                        Lyra equips mentors with collaborative lesson boards, instant scheduling,
+                        and transparent earnings so you can focus on your craft.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#apply">Start application</a>
+                        <button class="btn btn-ghost">Download syllabus kit</button>
+                    </div>
+                    <div class="hero-stats">
+                        <div>
+                            <span class="stat-value">45+</span>
+                            <span class="stat-label">Active Mentors</span>
+                        </div>
+                        <div>
+                            <span class="stat-value">18</span>
+                            <span class="stat-label">Countries</span>
+                        </div>
+                        <div>
+                            <span class="stat-value">72h</span>
+                            <span class="stat-label">Average Onboarding</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="glass-card tutor-panel">
+                        <div class="session-card compact">
+                            <p>Upcoming Cohort</p>
+                            <h3>Data Storytelling</h3>
+                            <div class="session-meta">
+                                <span>Fri · 7:00 PM</span>
+                                <span>6 learners</span>
+                            </div>
+                        </div>
+                        <div class="payout-card">
+                            <p>Payout scheduled</p>
+                            <h2>₱18,450</h2>
+                            <span>Releases in 2 days</span>
+                        </div>
+                        <div class="orbit orbit-1"></div>
+                        <div class="orbit orbit-2"></div>
+                        <div class="orbit orbit-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="benefits" class="section tutors benefits-section">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Why teach with Lyra</p>
+                    <h2>Tools that amplify your expertise.</h2>
+                </div>
+                <div class="card-grid">
+                    <article class="service-card">
+                        <h3>Smart Scheduling</h3>
+                        <p>Unified calendar with auto time-zone detection and reschedule workflows.</p>
+                    </article>
+                    <article class="service-card">
+                        <h3>Content Library</h3>
+                        <p>Upload slide decks, labs, and assessments with shared resource tagging.</p>
+                    </article>
+                    <article class="service-card">
+                        <h3>Performance Insights</h3>
+                        <p>Track learner engagement, NPS, and payouts at a glance.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section steps">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Application flow</p>
+                    <h2>Fast-track onboarding in four steps.</h2>
+                </div>
+                <div class="steps-grid">
+                    <article>
+                        <span class="step-number">01</span>
+                        <h3>Submit profile</h3>
+                        <p>Share your background, specialties, and preferred grade levels.</p>
+                    </article>
+                    <article>
+                        <span class="step-number">02</span>
+                        <h3>Demo session</h3>
+                        <p>Host a 15-minute micro-lesson with our learning strategist.</p>
+                    </article>
+                    <article>
+                        <span class="step-number">03</span>
+                        <h3>Curriculum kit</h3>
+                        <p>Access Lyra templates and adapt them to your signature style.</p>
+                    </article>
+                    <article>
+                        <span class="step-number">04</span>
+                        <h3>Go live</h3>
+                        <p>Launch your first cohort with marketing support and guaranteed learners.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section requirements">
+            <div class="container requirement-grid">
+                <div>
+                    <p class="eyebrow">What we look for</p>
+                    <h2>Mentors who lead with curiosity, clarity, and care.</h2>
+                </div>
+                <ul>
+                    <li>Bachelor’s degree or equivalent expertise.</li>
+                    <li>Stable internet connection and HD-ready setup.</li>
+                    <li>2+ years teaching, mentoring, or facilitation experience.</li>
+                    <li>Commitment to weekly feedback loops with families.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="apply" class="section apply">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Ready to apply?</p>
+                    <h2>Send your tutor profile.</h2>
+                </div>
+                <form class="booking-form">
+                    <div class="form-group">
+                        <label for="tutor-name">Full name</label>
+                        <input type="text" id="tutor-name" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutor-email">Email</label>
+                        <input type="email" id="tutor-email" placeholder="you@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="expertise">Primary expertise</label>
+                        <select id="expertise">
+                            <option value="">Select focus</option>
+                            <option>STEM</option>
+                            <option>Humanities</option>
+                            <option>Language</option>
+                            <option>Test Prep</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="experience">Years teaching</label>
+                        <input type="number" id="experience" min="0" placeholder="3">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="bio">Short bio</label>
+                        <textarea id="bio" rows="4" placeholder="Share your story..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Submit profile</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="logo">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </div>
+                <p>Learning designed for curious minds everywhere.</p>
+            </div>
+            <div>
+                <p>Email</p>
+                <a href="mailto:hello@lyratutors.com">hello@lyratutors.com</a>
+            </div>
+            <div>
+                <p>Phone</p>
+                <a href="tel:+639171234567">+63 917 123 4567</a>
+            </div>
+            <div>
+                <p>Social</p>
+                <div class="footer-social">
+                    <a href="#">Instagram</a>
+                    <a href="#">LinkedIn</a>
+                    <a href="#">YouTube</a>
+                </div>
+            </div>
+        </div>
+        <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
+

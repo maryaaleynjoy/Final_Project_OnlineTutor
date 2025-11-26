@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Skooli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            
+            <div class="user-info">
+                <span id="userName"></span>
+                <button class="btn btn-ghost" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-layout">
+        <div class="dashboard-content">
+            <section class="section">
+                <div class="container">
+                    <div class="section-header dashboard-header">
+                        <div class="header-content">
+                            <p class="eyebrow">Welcome back</p>
+                            <h1>Student Dashboard</h1>
+                            <p class="lead" style="margin-top: 0.5rem; color: var(--muted);">Hello, <span id="dashboardUserName" style="color: var(--primary); font-weight: 600;"></span>! Here's your learning overview.</p>
+                        </div>
+                        <div class="dashboard-hero-image">
+                            <div class="dashboard-image-container">
+                                <img src="image/index.png" alt="Student Learning" class="dashboard-image">
+                                <div class="image-decoration-dash image-dash-1"></div>
+                                <div class="image-decoration-dash image-dash-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Stats -->
+                    <div class="dashboard-stats">
+                        <div class="stat-card upcoming-card">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Upcoming Sessions</p>
+                                <p class="stat-value" id="upcomingCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card total-card">
+                            <div class="stat-icon">📚</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Total Sessions</p>
+                                <p class="stat-value" id="totalSessionsCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card completed-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Completed</p>
+                                <p class="stat-value" id="completedCount">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card pending-card">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Pending</p>
+                                <p class="stat-value" id="pendingCount">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2>Quick Actions</h2>
+                            <p class="section-intro">Get started with these essential features</p>
+                        </div>
+                        <div class="card-grid">
+                            <article class="service-card action-card">
+                                <div class="card-icon">🔍</div>
+                                <h3>Browse Tutors</h3>
+                                <p>Explore our expert tutors and find the perfect match for your learning needs.</p>
+                                <a href="browse-tutors.html" class="btn btn-primary">Browse Now</a>
+                            </article>
+                            <article class="service-card action-card">
+                                <div class="card-icon">📝</div>
+                                <h3>Book Appointment</h3>
+                                <p>Schedule a tutoring session with your preferred tutor at your convenience.</p>
+                                <a href="book-appointment.html" class="btn btn-primary">Book Now</a>
+                            </article>
+                            <article class="service-card action-card">
+                                <div class="card-icon">📋</div>
+                                <h3>My Appointments</h3>
+                                <p>View and manage all your scheduled tutoring sessions in one place.</p>
+                                <a href="my-appointments.html" class="btn btn-primary">View Appointments</a>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Sessions -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2>Upcoming Sessions</h2>
+                            <a href="my-appointments.html" class="text-link">View All →</a>
+                        </div>
+                        <div id="upcomingSessions" class="upcoming-sessions-list">
+                            <div class="empty-state">
+                                <div class="empty-icon">📅</div>
+                                <p>No upcoming sessions</p>
+                                <a href="browse-tutors.html" class="btn btn-outline" style="margin-top: 1rem;">Browse Tutors</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2>Recent Activity</h2>
+                        </div>
+                        <div id="recentActivity" class="activity-list">
+                            <div class="empty-state">
+                                <div class="empty-icon">📊</div>
+                                <p>No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="theme-lang.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentUser = getCurrentUser();
+            if (!currentUser || currentUser.role !== 'Student') {
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('userName').textContent = currentUser.full_name;
+            document.getElementById('dashboardUserName').textContent = currentUser.full_name;
+            
+            // Load dashboard stats
+            loadDashboardStats();
+            loadUpcomingSessions();
+            loadRecentActivity();
+        });
+
+        function loadDashboardStats() {
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            const currentUser = getCurrentUser();
+            
+            if (!currentUser) return;
+            
+            const studentAppointments = appointments.filter(apt => apt.student_id === currentUser.id);
+            
+            const upcoming = studentAppointments.filter(apt => 
+                apt.status === 'Confirmed' && 
+                (apt.sessionStatus === 'Not Started' || !apt.sessionStatus)
+            ).length;
+            
+            const completed = studentAppointments.filter(apt => 
+                apt.sessionStatus === 'Completed'
+            ).length;
+            
+            const pending = studentAppointments.filter(apt => 
+                apt.status === 'Pending'
+            ).length;
+            
+            document.getElementById('upcomingCount').textContent = upcoming;
+            document.getElementById('totalSessionsCount').textContent = studentAppointments.length;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+
+        function loadUpcomingSessions() {
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            const currentUser = getCurrentUser();
+            
+            if (!currentUser) return;
+            
+            const upcoming = appointments
+                .filter(apt => 
+                    apt.student_id === currentUser.id && 
+                    apt.status === 'Confirmed' && 
+                    (apt.sessionStatus === 'Not Started' || !apt.sessionStatus)
+                )
+                .sort((a, b) => {
+                    const dateA = new Date(`${a.date} ${a.time}`);
+                    const dateB = new Date(`${b.date} ${b.time}`);
+                    return dateA - dateB;
+                })
+                .slice(0, 3);
+            
+            const container = document.getElementById('upcomingSessions');
+            
+            if (upcoming.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📅</div>
+                        <p>No upcoming sessions</p>
+                        <a href="browse-tutors.html" class="btn btn-outline" style="margin-top: 1rem;">Browse Tutors</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = upcoming.map(apt => {
+                const tutor = getUserById(apt.tutor_id);
+                const date = new Date(`${apt.date} ${apt.time}`);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                const formattedTime = date.toLocaleTimeString('en-US', { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+                
+                return `
+                    <div class="upcoming-session-card">
+                        <div class="session-header">
+                            <div class="session-tutor">
+                                <div class="tutor-avatar-small">${tutor ? tutor.full_name.charAt(0).toUpperCase() : 'T'}</div>
+                                <div>
+                                    <h4>${tutor ? tutor.full_name : 'Tutor'}</h4>
+                                    <p class="session-subject">${apt.subject || 'General Tutoring'}</p>
+                                </div>
+                            </div>
+                            <span class="status-badge success">Confirmed</span>
+                        </div>
+                        <div class="session-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <div>
+                                    <p class="detail-label">Date</p>
+                                    <p class="detail-value">${formattedDate}</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🕐</span>
+                                <div>
+                                    <p class="detail-label">Time</p>
+                                    <p class="detail-value">${formattedTime}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="session-actions">
+                            <a href="my-appointments.html" class="btn btn-outline btn-small">View Details</a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadRecentActivity() {
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            const currentUser = getCurrentUser();
+            
+            if (!currentUser) return;
+            
+            const recent = appointments
+                .filter(apt => apt.student_id === currentUser.id)
+                .sort((a, b) => {
+                    const dateA = new Date(a.date);
+                    const dateB = new Date(b.date);
+                    return dateB - dateA;
+                })
+                .slice(0, 5);
+            
+            const container = document.getElementById('recentActivity');
+            
+            if (recent.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <p>No recent activity</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = recent.map(apt => {
+                const tutor = getUserById(apt.tutor_id);
+                const date = new Date(apt.date);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                let statusBadge = '';
+                if (apt.status === 'Confirmed') {
+                    statusBadge = '<span class="status-badge success">Confirmed</span>';
+                } else if (apt.status === 'Pending') {
+                    statusBadge = '<span class="status-badge pending">Pending</span>';
+                } else if (apt.status === 'Rejected') {
+                    statusBadge = '<span class="status-badge error">Rejected</span>';
+                } else if (apt.sessionStatus === 'Completed') {
+                    statusBadge = '<span class="status-badge success">Completed</span>';
+                }
+                
+                return `
+                    <div class="activity-item">
+                        <div class="activity-icon">${apt.status === 'Confirmed' ? '✅' : apt.status === 'Pending' ? '⏳' : apt.sessionStatus === 'Completed' ? '🎓' : '📋'}</div>
+                        <div class="activity-content">
+                            <p class="activity-text">
+                                <strong>${tutor ? tutor.full_name : 'Tutor'}</strong> - ${apt.subject || 'General Tutoring'}
+                            </p>
+                            <p class="activity-date">${formattedDate}</p>
+                        </div>
+                        <div class="activity-status">
+                            ${statusBadge}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
+
+

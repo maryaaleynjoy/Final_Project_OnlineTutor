@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging | Skooli</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="student-dashboard.html">Dashboard</a>
+                <a href="browse-tutors.html">Browse Tutors</a>
+                <a href="my-appointments.html">My Appointments</a>
+                <a href="messaging.html" class="active">Messages</a>
+            </nav>
+            <button class="btn btn-ghost" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Messages</h2>
+                    <p class="eyebrow">Chat with your tutors and students</p>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-sidebar">
+                        <div class="chat-search">
+                            <input type="text" id="chatSearch" placeholder="Search conversations...">
+                        </div>
+                        <div class="chat-list" id="chatList">
+                            <!-- Chat list will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="chat-main">
+                        <div class="chat-header" id="chatHeader">
+                            <p>Select a conversation to start chatting</p>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="no-chat-selected">
+                                <i class="fas fa-comments"></i>
+                                <p>Select a conversation to view messages</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-container" id="chatInput" style="display: none;">
+                            <div class="chat-input">
+                                <input type="text" id="messageInput" placeholder="Type your message...">
+                                <button class="btn btn-primary" onclick="sendNewMessage()">Send</button>
+                            </div>
+                            <div class="file-upload">
+                                <input type="file" id="fileUpload" style="display: none;">
+                                <button class="btn btn-ghost" onclick="document.getElementById('fileUpload').click()">
+                                    <i class="fas fa-paperclip"></i> Attach File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let currentChatPartner = null;
+
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            loadChatList();
+        });
+
+        function loadChatList() {
+            const chatList = getChatList();
+            const chatListDiv = document.getElementById('chatList');
+            
+            if (chatList.length === 0) {
+                chatListDiv.innerHTML = '<div class="no-chats">No conversations yet</div>';
+                return;
+            }
+            
+            chatListDiv.innerHTML = chatList.map(chat => `
+                <div class="chat-item" onclick="openChat('${chat.partnerId}')">
+                    <div class="chat-avatar">${chat.partnerName.charAt(0).toUpperCase()}</div>
+                    <div class="chat-info">
+                        <div class="chat-name">${chat.partnerName}</div>
+                        <div class="chat-preview">${chat.lastMessage}</div>
+                    </div>
+                    <div class="chat-meta">
+                        <div class="chat-time">${formatTime(chat.timestamp)}</div>
+                        ${chat.unreadCount > 0 ? `<div class="unread-badge">${chat.unreadCount}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openChat(partnerId) {
+            currentChatPartner = partnerId;
+            const partner = getUserById(partnerId);
+            
+            // Update chat header
+            document.getElementById('chatHeader').innerHTML = `
+                <div class="chat-partner">
+                    <div class="chat-avatar">${partner.full_name.charAt(0).toUpperCase()}</div>
+                    <div>
+                        <h3>${partner.full_name}</h3>
+                        <p>${partner.role === 'Tutor' ? 'Tutor' : 'Student'}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Show chat input
+            document.getElementById('chatInput').style.display = 'block';
+            
+            // Load messages
+            loadMessages(partnerId);
+            
+            // Mark messages as read
+            markMessagesAsRead(partnerId, getCurrentUser().id);
+        }
+
+        function loadMessages(partnerId) {
+            const messages = getConversation(getCurrentUser().id, partnerId);
+            const messagesDiv = document.getElementById('chatMessages');
+            
+            messagesDiv.innerHTML = messages.map(msg => `
+                <div class="chat-message ${msg.senderId === getCurrentUser().id ? 'sent' : 'received'}">
+                    <div class="message-content">${msg.message}</div>
+                    ${msg.file ? `<div class="message-file"><i class="fas fa-paperclip"></i> ${msg.file.name}</div>` : ''}
+                    <div class="message-time">${formatTime(msg.timestamp)}</div>
+                </div>
+            `).join('');
+            
+            // Scroll to bottom
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function sendNewMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || !currentChatPartner) return;
+            
+            const result = sendMessage(currentChatPartner, message);
+            if (result.success) {
+                messageInput.value = '';
+                loadMessages(currentChatPartner);
+                loadChatList(); // Refresh chat list to update last message
+            }
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+</body>
+</html>

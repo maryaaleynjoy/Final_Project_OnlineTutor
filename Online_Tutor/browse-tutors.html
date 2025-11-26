@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Tutors | Skooli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body ng-app="skooliApp">
+    <header class="site-header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </a>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html">Home</a>
+                <a href="login.html">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="section tutors">
+            <div class="container">
+                <div class="section-header">
+                    <p class="eyebrow">Find Your Perfect Tutor</p>
+                    <h2>Browse Our Expert Tutors</h2>
+                </div>
+
+                <!-- Search and Filter Section -->
+                <div class="search-filter-section">
+                    <div class="search-bar-container">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search tutors by name or subject..." oninput="filterTutors()">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                    <div class="filter-container">
+                        <select id="subjectFilter" class="filter-select" onchange="filterTutors()">
+                            <option value="">All Subjects</option>
+                            <option value="Math">Math</option>
+                            <option value="Science">Science</option>
+                            <option value="English">English</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Programming">Programming</option>
+                        </select>
+                        <select id="priceFilter" class="filter-select" onchange="filterTutors()">
+                            <option value="">All Prices</option>
+                            <option value="0-300">₱0 - ₱300/hr</option>
+                            <option value="300-500">₱300 - ₱500/hr</option>
+                            <option value="500-800">₱500 - ₱800/hr</option>
+                            <option value="800+">₱800+/hr</option>
+                        </select>
+                        <select id="sortFilter" class="filter-select" onchange="filterTutors()">
+                            <option value="name">Sort by Name</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="tutorsList" class="tutor-grid">
+                    <!-- Tutors will be loaded here -->
+                </div>
+                <div id="noTutors" style="display: none; text-align: center; padding: 3rem;">
+                    <p>No tutors found matching your criteria. Try adjusting your filters!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="copyright">© 2025 Skooli. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/angular@1.8.3/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            displayTutors();
+        });
+
+        let allTutors = [];
+
+        function displayTutors() {
+            allTutors = getAllTutors();
+            filterTutors();
+        }
+
+        function filterTutors() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const subjectFilter = document.getElementById('subjectFilter').value;
+            const priceFilter = document.getElementById('priceFilter').value;
+            const sortFilter = document.getElementById('sortFilter').value;
+            
+            let filtered = allTutors.filter(tutor => {
+                // Search filter
+                const matchesSearch = !searchTerm || 
+                    tutor.full_name.toLowerCase().includes(searchTerm) ||
+                    (tutor.subjects_offered && tutor.subjects_offered.toLowerCase().includes(searchTerm));
+                
+                // Subject filter
+                const matchesSubject = !subjectFilter || 
+                    (tutor.subjects_offered && tutor.subjects_offered.toLowerCase().includes(subjectFilter.toLowerCase()));
+                
+                // Price filter
+                const rate = parseFloat(tutor.tutoring_rate) || 0;
+                let matchesPrice = true;
+                if (priceFilter) {
+                    if (priceFilter === '0-300') matchesPrice = rate >= 0 && rate <= 300;
+                    else if (priceFilter === '300-500') matchesPrice = rate > 300 && rate <= 500;
+                    else if (priceFilter === '500-800') matchesPrice = rate > 500 && rate <= 800;
+                    else if (priceFilter === '800+') matchesPrice = rate > 800;
+                }
+                
+                return matchesSearch && matchesSubject && matchesPrice;
+            });
+            
+            // Sort tutors
+            filtered.sort((a, b) => {
+                if (sortFilter === 'name') {
+                    return a.full_name.localeCompare(b.full_name);
+                } else if (sortFilter === 'price-low') {
+                    return (parseFloat(a.tutoring_rate) || 0) - (parseFloat(b.tutoring_rate) || 0);
+                } else if (sortFilter === 'price-high') {
+                    return (parseFloat(b.tutoring_rate) || 0) - (parseFloat(a.tutoring_rate) || 0);
+                } else if (sortFilter === 'rating') {
+                    const ratingA = getTutorRating(a.id) || 0;
+                    const ratingB = getTutorRating(b.id) || 0;
+                    return ratingB - ratingA;
+                }
+                return 0;
+            });
+            
+            renderTutors(filtered);
+        }
+
+        function renderTutors(tutors) {
+            const tutorsList = document.getElementById('tutorsList');
+            const noTutors = document.getElementById('noTutors');
+            
+            if (tutors.length === 0) {
+                tutorsList.style.display = 'none';
+                noTutors.style.display = 'block';
+                return;
+            }
+            
+            tutorsList.style.display = 'grid';
+            noTutors.style.display = 'none';
+            
+            tutorsList.innerHTML = tutors.map(tutor => {
+                const rating = getTutorRating(tutor.id);
+                const reviewCount = getTutorReviewCount(tutor.id);
+                const isFavorite = isTutorFavorite(tutor.id);
+                
+                return `
+                    <article class="tutor-card" onclick="viewTutorProfile('${tutor.id}')">
+                        <div class="tutor-card-header">
+                            <div class="avatar">${tutor.full_name.charAt(0).toUpperCase()}</div>
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite('${tutor.id}')" title="${isFavorite ? 'Remove from favorites' : 'Add to favorites'}">
+                                ${isFavorite ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                        <div class="tutor-card-body">
+                            <h3>${tutor.full_name}</h3>
+                            ${rating ? `
+                                <div class="tutor-rating">
+                                    <span class="stars">${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))}</span>
+                                    <span class="rating-text">${rating.toFixed(1)} (${reviewCount} review${reviewCount !== 1 ? 's' : ''})</span>
+                                </div>
+                            ` : '<p class="no-rating">No reviews yet</p>'}
+                            <p class="tutor-subjects"><strong>Subjects:</strong> ${tutor.subjects_offered || 'N/A'}</p>
+                            <p class="tutor-rate"><strong>Rate:</strong> <span class="price-highlight">₱${parseFloat(tutor.tutoring_rate || 0).toFixed(2)}/hour</span></p>
+                            <p class="tutor-schedule"><strong>Schedule:</strong> ${tutor.available_schedule || 'N/A'}</p>
+                        </div>
+                        <div class="tutor-card-footer">
+                            <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); window.location.href='book-appointment.html?tutor=${tutor.id}'">Book Now</button>
+                            <button class="btn btn-outline btn-small" onclick="event.stopPropagation(); viewTutorProfile('${tutor.id}')">View Profile</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function viewTutorProfile(tutorId) {
+            window.location.href = `tutor-profile.html?id=${tutorId}`;
+        }
+
+        function toggleFavorite(tutorId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                alert('Please login to add favorites');
+                return;
+            }
+            
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+            if (!favorites[currentUser.id]) {
+                favorites[currentUser.id] = [];
+            }
+            
+            const index = favorites[currentUser.id].indexOf(tutorId);
+            if (index > -1) {
+                favorites[currentUser.id].splice(index, 1);
+            } else {
+                favorites[currentUser.id].push(tutorId);
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            filterTutors();
+        }
+
+        function isTutorFavorite(tutorId) {
+            const currentUser = getCurrentUser();
+            if (!currentUser) return false;
+            
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '{}');
+            return favorites[currentUser.id] && favorites[currentUser.id].includes(tutorId);
+        }
+
+        function getTutorRating(tutorId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '{}');
+            const tutorRatings = ratings[tutorId] || [];
+            if (tutorRatings.length === 0) return null;
+            
+            const sum = tutorRatings.reduce((acc, r) => acc + parseFloat(r.rating || 0), 0);
+            return sum / tutorRatings.length;
+        }
+
+        function getTutorReviewCount(tutorId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '{}');
+            return (ratings[tutorId] || []).length;
+        }
+    </script>
+</body>
+</html>
+
+

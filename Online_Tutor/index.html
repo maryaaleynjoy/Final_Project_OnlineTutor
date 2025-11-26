@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skooli | Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <img src="image/logo.png" alt="Skooli Logo">
+                <span>Skooli</span>
+            </div>
+            <div class="loading-spinner-large"></div>
+            <p class="loading-text">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <header class="site-header home-header enhanced-header">
+        <div class="container">
+            <div class="logo">
+                <img src="image/logo.png" alt="Skooli Logo">
+                <span>Skooli</span>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html" class="active" data-i18n="nav.home">Home</a>
+                <a href="browse-tutors.html" data-i18n="nav.viewTutors">View Tutors</a>
+            </nav>
+            <div class="header-controls">
+                <div class="language-selector">
+                    <select id="languageSelect" class="language-select">
+                        <option value="en">English</option>
+                        <option value="tl">Filipino</option>
+                    </select>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="home-hero parallax-section">
+            <div class="parallax-bg"></div>
+            <div class="container home-hero-grid">
+                <div class="home-copy">
+                    <p class="eyebrow" data-i18n="home.welcome">Welcome to Skooli</p>
+                    <h1 data-i18n="home.title">Your gateway to personalized online learning.</h1>
+                    <p class="lead" data-i18n="home.subtitle">
+                        Connect with expert tutors, schedule sessions, and track your progress. 
+                        Join thousands of students and educators in our learning community.
+                    </p>
+                    <div class="action-buttons">
+                        <a href="login.html" class="btn btn-primary">Login</a>
+                        <a href="register.html" class="btn btn-outline">Sign Up</a>
+                        <a href="browse-tutors.html" class="btn btn-ghost">View Tutors</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">500+</div>
+                            <div class="stat-label" data-i18n="home.expertTutors">Expert Tutors</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">10K+</div>
+                            <div class="stat-label" data-i18n="home.students">Students</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">50K+</div>
+                            <div class="stat-label" data-i18n="home.sessions">Sessions</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-image-wrapper">
+                    <div class="hero-image-container">
+                        <img src="image/index.png" alt="Skooli Learning Platform" class="hero-image">
+                        <div class="image-decoration image-decoration-1"></div>
+                        <div class="image-decoration image-decoration-2"></div>
+                        <div class="image-decoration image-decoration-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section featured-tutors">
+            <div class="container">
+                <div class="section-header" style="text-align: center; margin-bottom: 3rem;">
+                    <p class="eyebrow" data-i18n="home.featuredTutors">Our Top Tutors</p>
+                    <h2 data-i18n="home.featuredTutors">Featured Expert Tutors</h2>
+                    <p class="section-intro" style="max-width: 600px; margin: 0 auto;" data-i18n="home.featuredDesc">Meet our highly-rated tutors trusted by thousands of students.</p>
+                </div>
+                <div id="featuredTutors" class="tutor-grid">
+                    <!-- Featured tutors will be loaded here -->
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <a href="browse-tutors.html" class="btn btn-outline" data-i18n="home.viewAllTutors">View All Tutors</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="section testimonials">
+            <div class="container">
+                <div class="section-header" style="text-align: center; margin-bottom: 3rem;">
+                    <p class="eyebrow" data-i18n="home.testimonials">What Students Say</p>
+                    <h2 data-i18n="home.testimonialsTitle">Success Stories from Our Community</h2>
+                    <p class="section-intro" style="max-width: 600px; margin: 0 auto;" data-i18n="home.testimonialsDesc">Hear from students who have achieved their learning goals with Skooli.</p>
+                </div>
+                <div class="testimonial-grid">
+                    <article class="testimonial-card">
+                        <p>"Skooli helped me find the perfect math tutor. My grades improved dramatically, and I finally understand calculus! The tutors are patient and knowledgeable."</p>
+                        <div class="testimonial-author">
+                            <strong>Maria Santos</strong>
+                            <span style="display: block; color: var(--muted); font-size: 0.9rem; font-weight: normal;">Student, Grade 12</span>
+                        </div>
+                    </article>
+                    <article class="testimonial-card">
+                        <p>"As a tutor on Skooli, I love the flexibility and the quality of students. The platform makes it easy to manage my schedule and connect with motivated learners."</p>
+                        <div class="testimonial-author">
+                            <strong>Dr. John Reyes</strong>
+                            <span style="display: block; color: var(--muted); font-size: 0.9rem; font-weight: normal;">Physics Tutor</span>
+                        </div>
+                    </article>
+                    <article class="testimonial-card">
+                        <p>"The best investment I made for my child's education. Her confidence in English has grown so much, and she looks forward to her tutoring sessions every week!"</p>
+                        <div class="testimonial-author">
+                            <strong>Sarah Tan</strong>
+                            <span style="display: block; color: var(--muted); font-size: 0.9rem; font-weight: normal;">Parent</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section highlights">
+            <div class="container highlight-grid">
+                <article>
+                    <p class="eyebrow" data-i18n="home.forStudents">For Students</p>
+                    <h3 data-i18n="home.forStudentsTitle">Find the perfect tutor for your learning journey.</h3>
+                    <p data-i18n="home.forStudentsDesc">Browse expert tutors, book sessions, and track your progress all in one place.</p>
+                </article>
+                <article>
+                    <p class="eyebrow" data-i18n="home.forTutors">For Tutors</p>
+                    <h3 data-i18n="home.forTutorsTitle">Share your expertise and grow your teaching practice.</h3>
+                    <p data-i18n="home.forTutorsDesc">Manage appointments, set your schedule, and help students achieve their goals.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="logo">
+                    <img src="image/logo.png" alt="Skooli Logo">
+                    <span>Skooli</span>
+                </div>
+                <p>Learning designed for curious minds everywhere.</p>
+            </div>
+            <div>
+                <p>Email</p>
+                <a href="mailto:hello@skooli.com">hello@skooli.com</a>
+            </div>
+            <div>
+                <p>Phone</p>
+                <a href="tel:+639171234567">+63 917 123 4567</a>
+            </div>
+        </div>
+       
+    </footer>
+    <script src="theme-lang.js"></script>
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        // Display featured tutors on homepage
+        window.addEventListener('DOMContentLoaded', function() {
+            displayFeaturedTutors();
+        });
+
+        function displayFeaturedTutors() {
+            const tutors = getAllTutors();
+            const featuredContainer = document.getElementById('featuredTutors');
+            
+            if (!featuredContainer || tutors.length === 0) {
+                if (featuredContainer) {
+                    featuredContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--muted);">No tutors available at the moment.</p>';
+                }
+                return;
+            }
+            
+            // Get top 3 tutors (by rating or first 3 if no ratings)
+            const ratedTutors = tutors.map(tutor => ({
+                ...tutor,
+                rating: getTutorRating(tutor.id) || 0
+            })).sort((a, b) => b.rating - a.rating).slice(0, 3);
+            
+            featuredContainer.innerHTML = ratedTutors.map(tutor => {
+                const rating = getTutorRating(tutor.id);
+                const reviewCount = getTutorReviewCount(tutor.id);
+                
+                return `
+                    <article class="tutor-card" onclick="window.location.href='browse-tutors.html'">
+                        <div class="tutor-card-header">
+                            <div class="avatar">${tutor.full_name.charAt(0).toUpperCase()}</div>
+                        </div>
+                        <div class="tutor-card-body">
+                            <h3>${tutor.full_name}</h3>
+                            ${rating ? `
+                                <div class="tutor-rating">
+                                    <span class="stars">${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))}</span>
+                                    <span class="rating-text">${rating.toFixed(1)} (${reviewCount})</span>
+                                </div>
+                            ` : ''}
+                            <p class="tutor-subjects"><strong>Subjects:</strong> ${(tutor.subjects_offered || 'N/A').split(',').slice(0, 2).join(', ')}</p>
+                            <p class="tutor-rate"><strong>Rate:</strong> <span class="price-highlight">₱${parseFloat(tutor.tutoring_rate || 0).toFixed(2)}/hr</span></p>
+                        </div>
+                        <div class="tutor-card-footer">
+                            <button class="btn btn-primary btn-small full-width" onclick="event.stopPropagation(); window.location.href='browse-tutors.html'">View Profile</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function getTutorRating(tutorId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '{}');
+            const tutorRatings = ratings[tutorId] || [];
+            if (tutorRatings.length === 0) return null;
+            const sum = tutorRatings.reduce((acc, r) => acc + parseFloat(r.rating || 0), 0);
+            return sum / tutorRatings.length;
+        }
+
+        function getTutorReviewCount(tutorId) {
+            const ratings = JSON.parse(localStorage.getItem('ratings') || '{}');
+            return (ratings[tutorId] || []).length;
+        }
+    </script>
+</body>
+</html>
